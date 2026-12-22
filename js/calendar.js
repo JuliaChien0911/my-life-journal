@@ -50,6 +50,7 @@ export function renderMonth() {
 
   const cells = days.map((d, i) => {
     const e = DB.index.entries[d];
+    const fit = DB.outfits && DB.outfits[d]; // 這天有穿搭
     const col = i % 7;
     const covering = DB.tripsOn(d);
     const maxSlot = covering.length ? Math.max(...covering.map((t) => slots[t.id])) : -1;
@@ -64,9 +65,10 @@ export function renderMonth() {
     const classes = ['day', d.slice(0, 7) !== prefix ? 'other' : '', d === today ? 'today' : '', d === S.selected ? 'sel' : '', e ? 'has' : '', col === 0 || col === 6 ? '' : ''].filter(Boolean).join(' ');
     const wd = (col + ws) % 7;
     const photo = e && e.cover ? ` has-photo" data-bg="${esc(e.cover)}" data-thumb="1` : '';
-    return `<button class="${classes}${wd === 0 || wd === 6 ? ' we' : ''}${photo}" data-date="${d}" aria-label="${d}${e ? ' 有日記' : ''}">
+    return `<button class="${classes}${wd === 0 || wd === 6 ? ' we' : ''}${photo}" data-date="${d}" aria-label="${d}${e ? ' 有日記' : ''}${fit ? ' 有穿搭' : ''}">
       <span class="num">${Number(d.slice(8))}</span>
       ${e ? `<span class="mood">${e.mood || '<i class="dot"></i>'}</span><span class="ttl">${esc(e.title || e.excerpt)}</span>` : ''}
+      ${fit ? `<span class="fit" title="這天有穿搭">👗${fit.weight ? ` ${esc(fit.weight)}` : ''}</span>` : ''}
       <span class="bars">${bars}</span>
     </button>`;
   }).join('');
