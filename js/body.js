@@ -31,8 +31,9 @@ export function renderBody() {
   let wallHtml = '', cur = '';
   for (const x of wall) {
     const k = x.d.slice(0, 7);
-    if (k !== cur) { if (cur) wallHtml += '</div>'; wallHtml += `${month ? '' : `<h3 class="al-month">${k.replace('-', ' 年 ')} 月</h3>`}<div class="al-grid">`; cur = k; }
-    wallHtml += `<button class="al-item bd-item" data-date="${x.d}" data-bg="${esc(x.photo)}" data-thumb="1"><span>${fmtShort(x.d)}${x.weight ? ` · ${esc(x.weight)}kg` : ''}</span></button>`;
+    if (k !== cur) { if (cur) wallHtml += '</div>'; wallHtml += `${month ? '' : `<h3 class="al-month">${k.replace('-', ' 年 ')} 月</h3>`}<div class="bd-wall">`; cur = k; }
+    // 直式全身照：整張顯示（不裁切），日期和體重放在照片下方，不蓋住鞋子
+    wallHtml += `<button class="bd-item" data-date="${x.d}"><span class="bd-pic" data-bg="${esc(x.photo)}"></span><span class="bd-cap">${fmtShort(x.d)}${x.weight ? ` · ${esc(x.weight)} kg` : ''}</span></button>`;
   }
   if (cur) wallHtml += '</div>';
   const chips = [[30, '30 天'], [90, '90 天'], [0, '全部']].map(([v, l]) => `<button class="chip${range === v ? ' on' : ''}" data-r="${v}">${l}</button>`).join('');
