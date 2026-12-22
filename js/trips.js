@@ -64,6 +64,7 @@ export function renderTrip() {
       <h2 class="sec">每日故事</h2>${timeline(t)}
       <h2 class="sec">精選照片</h2>${tripPhotos(t)}
       <h2 class="sec">去過的地點</h2>${mapTab(t)}
+      <h2 class="sec">花費</h2>${expenses(t)}
     </div>`;
 }
 
@@ -121,6 +122,24 @@ function mapTab(t) {
       <button class="icon-btn" data-act="p-del" aria-label="刪除">${icon('trash', 16)}</button></div>`).join('') : '<p class="muted center">還沒有地點。寫日記時填上地點，就會自動加進來。</p>'}</div>`;
 }
 
+// 花費：項目名稱自己打，加上金額和幣別；總計依幣別分開加總（不換算匯率）
+const CURS = ['TWD', 'JPY', 'EUR', 'USD', 'KRW'];
+const money = (n) => Number(n).toLocaleString('zh-TW', { maximumFractionDigits: 2 });
+function expenses(t) {
+  const list = t.expenses || [];
+  const last = list.length ? list[list.length - 1].cur : 'TWD';
+  const totals = {};
+  for (const x of list) totals[x.cur] = (totals[x.cur] || 0) + Number(x.amount || 0);
+  return `<div class="x-form">
+      <input id="x-name" class="inp" placeholder="項目，例如：機票、住宿" maxlength="40">
+      <div class="x-row"><input id="x-amt" class="inp" inputmode="decimal" placeholder="金額"><select id="x-cur" class="inp">${CURS.map((c) => `<option${c === last ? ' selected' : ''}>${c}</option>`).join('')}</select>
+      <button class="btn primary" data-act="x-add">${icon('plus', 16)} 加入</button></div>
+    </div>
+    ${list.length ? `<div class="x-list">${list.map((x) => `<div class="x-item" data-id="${esc(x.id)}"><span class="x-n">${esc(x.name)}</span><span class="x-a">${esc(x.cur)} ${money(x.amount)}</span><button class="icon-btn" data-act="x-del" aria-label="刪除">${icon('trash', 16)}</button></div>`).join('')}</div>
+      <div class="x-total">合計　${Object.entries(totals).map(([c, v]) => `<b>${esc(c)} ${money(v)}</b>`).join('　')}</div>`
+      : '<p class="muted">還沒有花費。機票、住宿這類有確定價格的，可以先記在這裡。</p>'}`;
+}
+
 const sortedPlaces = (t) => [...(t.places || [])].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
 
 export function bindTrip() {
@@ -156,6 +175,17 @@ export function bindTrip() {
       if (pending && pending.name === name) { p.lat = pending.lat; p.lng = pending.lng; }
       pending = null;
       try { await DB.saveTrips(DB.trips.map((x) => (x.id === tr.id ? { ...tr, places: [...(tr.places || []), p] } : x))); toast('已加入地點'); hooks.renderMain(); } catch (err) { toast(err.message, 'error'); }
+    } else if (act === 'x-add') {
+      const name = $('#x-name').value.trim();
+      const amount = parseFloat($('#x-amt').value.replace(/[,，\s]/g, ''));
+      if (!name) { toast('請輸入項目名稱'); return; }
+      if (!Number.isFinite(amount) || amount < 0) { toast('請輸入金額'); return; }
+      const tr = t();
+      const x = { id: uid(), name, amount, cur: $('#x-cur').value };
+      try { await DB.saveTrips(DB.trips.map((y) => (y.id === tr.id ? { ...tr, expenses: [...(tr.expenses || []), x] } : y))); toast('已加入花費'); hooks.renderMain(); } catch (err) { toast(err.message, 'error'); }
+    } else if (act === 'x-del') {
+      const id = e.target.closest('.x-item').dataset.id; const tr = t();
+      try { await DB.saveTrips(DB.trips.map((y) => (y.id === tr.id ? { ...tr, expenses: (tr.expenses || []).filter((x) => x.id !== id) } : y))); hooks.renderMain(); } catch (err) { toast(err.message, 'error'); }
     } else if (act === 'p-del') {
       const id = e.target.closest('.place').dataset.id; const tr = t();
       try { await DB.saveTrips(DB.trips.map((x) => (x.id === tr.id ? { ...tr, places: tr.places.filter((p) => p.id !== id) } : x))); hooks.renderMain(); } catch (err) { toast(err.message, 'error'); }
