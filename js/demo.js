@@ -45,5 +45,16 @@ export async function seedDemo(DB) {
   ];
 
   await a.putText('trips.json', JSON.stringify({ version: 1, trips }));
+
+  // 穿搭範例：最近 60 天（旅行中與偶爾幾天沒記），照片用插畫代替
+  const outfits = {};
+  for (let i = 60; i >= 0; i--) {
+    const d = addDays(today, -i);
+    if (i % 7 === 3 || (d >= tripStart && d <= addDays(tripStart, 4))) continue;
+    const wobble = Math.sin(i * 1.7) * 0.25 + Math.cos(i * 0.9) * 0.15;
+    a.files[`photos/demo/outfit-${i}.jpg`] = { url: art(`outfit-${i}`, i % 6) };
+    outfits[d] = { weight: Number((60.4 + i * 0.019 + wobble).toFixed(1)), fat: Number((35.1 + i * 0.013 + wobble * 0.6).toFixed(1)), photo: `photos/demo/outfit-${i}.jpg`, note: i % 5 === 0 ? '上班穿，舒服' : '' };
+  }
+  await a.putText('outfits.json', JSON.stringify({ version: 1, outfits }));
   await a.putText('index.json', JSON.stringify({ version: 1, entries }));
 }

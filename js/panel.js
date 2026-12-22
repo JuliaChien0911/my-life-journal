@@ -1,7 +1,9 @@
 // 右側（手機為全螢幕）的「當日日記」面板：閱讀與編輯
 import { S, go, hooks, MOODS, WEATHERS } from './state.js';
 import { DB } from './db.js';
-import { openModal, $, $$, esc, fmtLong, parseYmd, WEEK, addDays, diffDays, store, toast, debounce, resizeImage, lightbox, todayStr } from './util.js';
+import { openModal, $, $$, esc, fmtLong, parseYmd, WEEK, addDays, diffDays, store, toast, debounce, resizeImage, lightbox, todayStr, uid } from './util.js';
+import { geocode } from './map.js';
+import { editOutfit } from './body.js';
 import { icon } from './icons.js';
 import { renderMd } from './md.js';
 import { hydrate } from './media.js';
@@ -63,12 +65,14 @@ export async function renderPanel() {
     </div>`;
   }).join('');
 
+  const fit = DB.outfits && DB.outfits[date];
+  const outfitHtml = fit ? `<button class="outfit-chip" data-act="outfit">👗 這天的穿搭${fit.weight ? ` · ${esc(fit.weight)} kg` : ''}${fit.fat ? ` · 體脂 ${esc(fit.fat)}%` : ''}</button>` : '';
   const mmdd = date.slice(5);
   const past = Object.keys(DB.index.entries).filter((d) => d.slice(5) === mmdd && d !== date).sort().reverse();
   const onThisDay = past.length ? `<div class="otd"><h4>🕰️ 那年今天</h4>${past.map((d) => `<button class="otd-item" data-date="${d}"><b>${d.slice(0, 4)}</b> ${esc(DB.index.entries[d].title || DB.index.entries[d].excerpt.slice(0, 30))}</button>`).join('')}</div>` : '';
 
   if (!entry) {
-    el.innerHTML = headBar(date, nav) + hero(date, info, null, trips) + `<div class="panel-body">${tripHtml}
+    el.innerHTML = headBar(date, nav) + hero(date, info, null, trips) + `<div class="panel-body">${tripHtml}${outfitHtml}
       <div class="empty"><div class="empty-ic">${date === todayStr() ? '✍️' : '📖'}</div>
       <p>${date === todayStr() ? '今天還沒有日記' : date > todayStr() ? '這天還沒到，可以先寫下計畫或期待' : '這天沒有留下紀錄'}</p>
       <button class="btn primary" data-act="edit">${icon('edit', 16)} ${date > todayStr() ? '寫點什麼' : '開始寫'}</button></div>${onThisDay}</div>`;
@@ -86,7 +90,7 @@ export async function renderPanel() {
   const m = entry.meta;
   const lockBtn = vault.unlocked ? `<button class="icon-btn" data-act="relock" aria-label="立即上鎖" title="立即上鎖">${icon('lock', 18)}</button>` : '';
   el.innerHTML = headBar(date, lockBtn + nav + `<button class="btn sm" data-act="edit">${icon('edit', 15)} 編輯</button>`) + hero(date, info, entry, trips) + `<div class="panel-body">
-    ${tripHtml}
+    ${tripHtml}${outfitHtml}
     <div class="meta-row">${m.locked ? `<span class="m-loc">${icon('lock', 13)} 已上鎖</span>` : ''}${m.mood ? `<span class="m-emoji" title="心情">${m.mood}</span>` : ''}${m.weather ? `<span class="m-emoji" title="天氣">${m.weather}</span>` : ''}${m.location ? `<span class="m-loc">${icon('pin', 14)} ${esc(m.location)}</span>` : ''}</div>
     ${m.title ? `<h2 class="entry-title">${esc(m.title)}</h2>` : ''}
     ${m.tags.length ? `<div class="tag-row">${m.tags.map((t) => `<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
@@ -97,6 +101,36 @@ export async function renderPanel() {
 }
 
 /* ---------------- 編輯器 ---------------- */
+// 旅程中的第幾天，例如「Day 3」；不屬於旅程就回傳空字串
+function dayLabel(date, tripId) {
+  const t = tripId && DB.tripById(tripId);
+  if (!t || date < t.start || date > t.end) return '';
+  return `Day ${diffDays(t.start, date) + 1}`;
+}
+
+// 日記的地點自動加進旅程（同一天同名的不重複）；查得到座標就標在地圖上
+async function addTripPlaces(date, meta) {
+  const t = meta.trip && DB.tripById(meta.trip);
+  if (!t || !meta.location) return 0;
+  const names = [...new Set(meta.location.split(/[、,，;；\/]+/).map((x) => x.trim()).filter(Boolean))];
+  const have = new Set((t.places || []).filter((p) => p.date === date).map((p) => p.name));
+  const fresh = names.filter((n) => !have.has(n));
+  if (!fresh.length) return 0;
+  const found = await Promise.all(fresh.map(async (name) => {
+    const p = { id: uid(), name, date, note: '' };
+    try {
+      const r = await Promise.race([geocode(name), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 5000))]);
+      if (r && r[0]) { p.lat = r[0].lat; p.lng = r[0].lng; }
+    } catch { /* 查不到座標也先記下名稱 */ }
+    return p;
+  }));
+  try {
+    const cur = DB.tripById(t.id);
+    await DB.saveTrips(DB.trips.map((x) => (x.id === cur.id ? { ...cur, places: [...(cur.places || []), ...found] } : x)));
+    return found.length;
+  } catch { return 0; }
+}
+
 function draftKey(date) { return `draft:${DB.key}:${date}`; }
 
 async function renderEditor(el, date, my) {
@@ -120,9 +154,9 @@ async function renderEditor(el, date, my) {
     ${draft ? '<div class="note">已還原上次未儲存的草稿</div>' : ''}
     <div class="field"><label>心情</label><div class="chips" id="moods">${pick(MOODS, cur.meta.mood, 'mood')}</div></div>
     <div class="field"><label>天氣</label><div class="chips" id="weathers">${pick(WEATHERS, cur.meta.weather, 'weather')}</div></div>
-    <input id="f-title" class="inp title-inp" placeholder="標題（可留空）" value="${esc(cur.meta.title)}" maxlength="80">
+    <input id="f-title" class="inp title-inp" placeholder="${dayLabel(date, cur.meta.trip) ? `標題（留空會自動寫「${dayLabel(date, cur.meta.trip)}」）` : '標題（可留空）'}" value="${esc(cur.meta.title)}" maxlength="80">
     <div class="row2">
-      <input id="f-loc" class="inp" placeholder="📍 地點" value="${esc(cur.meta.location)}">
+      <input id="f-loc" class="inp" placeholder="${cur.meta.trip ? '📍 今天去了哪裡（會自動放進旅程地點）' : '📍 地點'}" value="${esc(cur.meta.location)}">
       <select id="f-trip" class="inp"><option value="">不屬於旅程</option>${DB.trips.map((t) => `<option value="${esc(t.id)}" ${t.id === cur.meta.trip ? 'selected' : ''}>${esc(t.emoji || '✈️')} ${esc(t.name)}</option>`).join('')}</select>
     </div>
     <input id="f-tags" class="inp" list="tag-list" placeholder="標籤（用逗號分隔，例如：旅行, 美食）" value="${esc(cur.meta.tags.join(', '))}">
@@ -171,6 +205,7 @@ async function renderEditor(el, date, my) {
       btns.forEach((b) => { b.disabled = false; b.textContent = b.dataset.old; });
     }
     const { meta, body: text } = collect();
+    if (!meta.title && dayLabel(date, meta.trip)) meta.title = dayLabel(date, meta.trip);
     if (meta.locked && !vault.unlocked) {
       if (!vault.supported()) { toast('這個瀏覽器不支援加密（需要 https 網址）', 'error'); return; }
       try {
@@ -189,6 +224,8 @@ async function renderEditor(el, date, my) {
     try {
       await DB.saveEntry(date, meta, text);
       store.del(draftKey(date));
+      const added = await addTripPlaces(date, meta);
+      if (added) toast(`已把 ${added} 個地點放進旅程 📍`);
       toast(DB.mode === 'github' ? '已同步到 GitHub ✓' : '已儲存 ✓');
       exit();
     } catch (e) {
@@ -280,6 +317,7 @@ export function bindPanelView() {
     else if (act === 'prev') hooks.openDay(addDays(S.selected, -1));
     else if (act === 'next') hooks.openDay(addDays(S.selected, 1));
     else if (act === 'reload') hooks.renderPanel();
+    else if (act === 'outfit') editOutfit(S.selected);
     else if (act === 'relock') { vault.lock(); toast('已上鎖'); hooks.renderAll(); }
     else if (act === 'unlock') {
       (async () => {

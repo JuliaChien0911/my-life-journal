@@ -60,8 +60,11 @@ export function renderTrip() {
       <div class="th-stats"><span><b>${total}</b>Days</span><span><b>${w}</b>Stories</span><span><b>${photos}</b>Photos</span><span><b>${(t.places || []).length}</b>Places</span></div>
       <button class="btn sm light" data-act="edit-trip">${icon('edit', 15)} 編輯旅程</button>
     </div>
-    <div class="seg3">${[['timeline', '每日故事'], ['photos', '精選照片'], ['map', '地點地圖']].map(([k, l]) => `<button class="${S.tripTab === k ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('')}</div>
-    <div id="trip-body">${S.tripTab === 'timeline' ? timeline(t) : S.tripTab === 'photos' ? tripPhotos(t) : mapTab(t)}</div>`;
+    <div id="trip-body" class="trip-one">
+      <h2 class="sec">每日故事</h2>${timeline(t)}
+      <h2 class="sec">精選照片</h2>${tripPhotos(t)}
+      <h2 class="sec">去過的地點</h2>${mapTab(t)}
+    </div>`;
 }
 
 function timeline(t) {
@@ -103,17 +106,19 @@ let pending = null; // 搜尋後選中的地點
 function mapTab(t) {
   const places = sortedPlaces(t);
   const opts = (() => { let o = '<option value="">不指定日期</option>'; for (let d = t.start, i = 1; d <= t.end && i <= 120; d = addDays(d, 1), i++) o += `<option value="${d}">Day ${i} · ${fmtShort(d)}</option>`; return o; })();
-  return `<div class="map-wrap"><div id="map" class="map"><div class="map-loading">地圖載入中…</div></div></div>
+  return `<p class="muted auto-note">在日記的「地點」欄寫下去過的地方，就會自動出現在這裡；多個地點用頓號分開。</p>
+  <div class="map-wrap"><div id="map" class="map"><div class="map-loading">地圖載入中…</div></div></div>
+  <details class="more-box"><summary>自己加一個地點</summary>
   <div class="place-form">
     <div class="row-search"><input id="p-name" class="inp" placeholder="搜尋地點，例如：清水寺"><button class="btn" data-act="p-search">搜尋</button></div>
     <div id="p-results" class="results"></div>
     <div class="row2"><select id="p-date" class="inp">${opts}</select><input id="p-note" class="inp" placeholder="備註（選填）"></div>
     <button class="btn primary" data-act="p-add">${icon('plus', 16)} 加入地點</button>
-  </div>
+  </div></details>
   <div class="place-list">${places.length ? places.map((p, i) => `<div class="place" data-id="${esc(p.id)}">
       <span class="pn" style="background:${esc(t.color)}">${i + 1}</span>
       <div class="pi"><b>${esc(p.name)}</b><small>${p.date ? fmtShort(p.date) : '未指定日期'}${p.note ? ' · ' + esc(p.note) : ''}${typeof p.lat !== 'number' ? ' · 無座標' : ''}</small></div>
-      <button class="icon-btn" data-act="p-del" aria-label="刪除">${icon('trash', 16)}</button></div>`).join('') : '<p class="muted center">還沒有地點。搜尋後加入，就會標在地圖上。</p>'}</div>`;
+      <button class="icon-btn" data-act="p-del" aria-label="刪除">${icon('trash', 16)}</button></div>`).join('') : '<p class="muted center">還沒有地點。寫日記時填上地點，就會自動加進來。</p>'}</div>`;
 }
 
 const sortedPlaces = (t) => [...(t.places || [])].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
@@ -121,7 +126,7 @@ const sortedPlaces = (t) => [...(t.places || [])].sort((a, b) => (a.date || '999
 export function bindTrip() {
   const main = $('#main');
   const t = () => DB.tripById(S.tripId);
-  if (S.tripTab === 'map' && t()) {
+  if (t() && $('#map')) {
     const el = $('#map');
     drawMap(el, sortedPlaces(t()), t().color).catch((e) => { el.innerHTML = `<div class="map-loading">${esc(e.message)}</div>`; });
   }
@@ -162,17 +167,19 @@ export function bindTrip() {
 export function editTrip(trip) {
   const isNew = !trip;
   const today = todayStr();
-  const t = trip ? { ...trip } : { id: '', name: '', emoji: '✈️', destination: '', start: today, end: addDays(today, 2), color: TRIP_COLORS[DB.trips.length % TRIP_COLORS.length], notes: '', places: [] };
+  const t = trip ? { ...trip } : { id: '', name: '', emoji: '✈️', destination: '', start: today, end: addDays(today, 2), color: TRIP_COLORS.find((c) => !DB.trips.some((x) => x.color === c)) || TRIP_COLORS[DB.trips.length % TRIP_COLORS.length], notes: '', places: [] };
   const m = openModal(`<div class="modal-head"><h3>${isNew ? '新增旅程' : '編輯旅程'}</h3><button class="icon-btn" data-close aria-label="關閉">${icon('x')}</button></div>
     <div class="form">
       <label>旅程名稱<input id="t-name" class="inp" value="${esc(t.name)}" placeholder="例如：京都賞楓小旅行" maxlength="40"></label>
-      <label>英文標題（選填，用在封面的手寫字）<input id="t-en" class="inp" value="${esc(t.en || '')}" placeholder="例如：Kyoto in Autumn" maxlength="40"></label>
-      <label>目的地<input id="t-dest" class="inp" value="${esc(t.destination)}" placeholder="例如：日本・京都"></label>
       <div class="row2"><label>出發日<input id="t-start" type="date" class="inp" value="${t.start}"></label><label>回程日<input id="t-end" type="date" class="inp" value="${t.end}"></label></div>
-      <div class="field"><span class="lbl">圖示</span><div class="chips" id="t-emojis">${TRIP_EMOJIS.map((e) => `<button type="button" class="chip${e === t.emoji ? ' on' : ''}" data-v="${e}">${e}</button>`).join('')}</div></div>
-      <div class="field"><span class="lbl">顏色（月曆橫條）</span><div class="swatches" id="t-colors">${TRIP_COLORS.map((c) => `<button type="button" class="sw${c === t.color ? ' on' : ''}" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
       <div class="field"><span class="lbl">封面照片</span><div class="cover-pick"><div id="t-cover" class="cover-prev" ${t.cover ? `data-bg="${esc(t.cover)}"` : ''} style="${artBg(t.id || 'new', 0)}"></div><div class="cover-btns"><button type="button" class="btn sm" id="t-cover-btn">${icon('image', 15)} 選擇照片</button><button type="button" class="btn ghost sm" id="t-cover-rm">移除</button></div><input type="file" id="t-cover-file" accept="image/*" hidden></div></div>
+      <details class="more-box"${!isNew && (t.en || t.destination || t.notes) ? ' open' : ''}><summary>更多設定（選填）</summary>
+      <label>目的地<input id="t-dest" class="inp" value="${esc(t.destination)}" placeholder="例如：日本・京都"></label>
+      <label>英文標題（用在封面的手寫字）<input id="t-en" class="inp" value="${esc(t.en || '')}" placeholder="例如：Kyoto in Autumn" maxlength="40"></label>
+      <div class="field"><span class="lbl">圖示</span><div class="chips" id="t-emojis">${TRIP_EMOJIS.map((e) => `<button type="button" class="chip${e === t.emoji ? ' on' : ''}" data-v="${e}">${e}</button>`).join('')}</div></div>
+      <div class="field"><span class="lbl">顏色（月曆橫條，已自動挑好）</span><div class="swatches" id="t-colors">${TRIP_COLORS.map((c) => `<button type="button" class="sw${c === t.color ? ' on' : ''}" data-v="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div></div>
       <label>備註<textarea id="t-notes" class="inp" rows="3" placeholder="旅行目標、行程提醒…">${esc(t.notes)}</textarea></label>
+      </details>
       <div class="actions"><button class="btn primary grow" id="t-save">儲存</button>${isNew ? '' : `<button class="btn danger" id="t-del">${icon('trash', 16)}</button>`}</div>
     </div>`);
   const el = m.el;

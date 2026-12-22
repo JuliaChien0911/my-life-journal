@@ -22,7 +22,8 @@ data repo（私人，放你的日記）
    ├─ entries/2026/2026-11-14.md   每天一個 Markdown 檔
    ├─ photos/2026/…jpg             照片
    ├─ trips.json                   旅程與地點
-   └─ index.json                   每天的摘要（月曆與搜尋用）
+   ├─ index.json                   每天的摘要（月曆與搜尋用）
+   └─ outfits.json                 每天的穿搭（照片、體重、體脂），跟日記分開
 ```
 
 **程式與資料分開**：GitHub Pages 的私人 repo 需要付費方案，而日記又不該公開，所以網站放公開 repo、日記放私人 repo，網站用你的 Token 直接讀寫私人 repo。日記就是純文字檔，每次儲存都是一筆 commit，有完整版本歷史，永遠不會被這個 App 綁住。

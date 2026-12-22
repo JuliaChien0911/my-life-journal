@@ -19,9 +19,9 @@
   --danger: #b3261e;
   --shadow: 0 1px 2px rgba(80, 60, 30, .06), 0 10px 26px rgba(80, 60, 30, .10);
   --radius: 16px;
-  --serif: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
-  --sans: 'Noto Sans TC', -apple-system, 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
-  --script: 'Allura', 'Playfair Display', 'Noto Serif TC', cursive;
+  --serif: 'Microsoft JhengHei', '微軟正黑體', 'PingFang TC', 'Heiti TC', system-ui, sans-serif;
+  --sans: 'Microsoft JhengHei', '微軟正黑體', 'PingFang TC', 'Heiti TC', system-ui, sans-serif;
+  --script: 'Allura', 'Playfair Display', 'Microsoft JhengHei', cursive;
   --topbar-h: 56px;
   --tabbar-h: 62px;
   color-scheme: light;
@@ -828,7 +828,9 @@ h2.sec::after { content: ''; display: block; width: 28px; height: 2px; margin-to
 
 /* 足跡地圖 */
 .pt-chips { margin: 4px 0 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-.pt-chips .chip { flex: none; }
+.pt-chips { gap: 8px; }
+.pt-chips .chip { flex: none; height: 38px; padding: 0 16px; border-radius: 99px; font: 500 15px/1 var(--sans); color: var(--ink-2); }
+.pt-chips .chip.on { color: var(--accent); font-weight: 700; }
 .map.tall { height: 340px; }
 .pl-list { display: grid; gap: 14px; margin-top: 18px; }
 .pl-trip { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
@@ -1191,3 +1193,30 @@ h2.sec::after { display: none; }
   .brand-text b, .brand-text .brand-tag { display: none; }
   .tab { padding: 8px 14px; }
 }
+
+/* ---- 旅行：更多設定、單頁旅程 ---- */
+.more-box { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; background: var(--surface); }
+.more-box > summary { cursor: pointer; padding: 10px 0; font: 500 15px var(--sans); color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
+.more-box[open] { padding-bottom: 14px; }
+.more-box[open] > summary { margin-bottom: 6px; }
+.more-box .form, .more-box label, .more-box .field { margin-top: 10px; }
+.trip-one { padding-bottom: 24px; }
+.trip-one > h2.sec:first-child { margin-top: 26px; }
+.trip-one .more-box { margin: 12px 0; }
+.auto-note { margin: 0 2px 10px; font-size: 14px; }
+
+/* ---- 穿搭與體態 ---- */
+.o-photo { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 3 / 4; max-height: 52vh; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface-2) center / cover no-repeat; color: var(--muted); font-size: 15px; }
+.outfit-chip { display: block; width: 100%; text-align: start; margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font: 500 15px var(--sans); color: var(--ink); min-height: 44px; }
+.bd-h { font: 600 14px var(--sans); color: var(--ink-2); margin: 14px 2px 8px; }
+.bd-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 14px; }
+.bd-now > div { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.bd-now small { color: var(--muted); font-size: 13px; }
+.bd-now b { font: 700 32px/1.1 var(--serif); color: var(--ink); }
+.bd-now b em { font: 500 14px var(--sans); font-style: normal; color: var(--muted); margin-left: 4px; }
+.bd-now span { font-size: 13px; color: var(--ink-2); }
+.bd-chart { width: 100%; min-height: 190px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 4px; overflow: hidden; }
+.bd-chart svg { display: block; }
+.bd-grid { stroke: var(--line); stroke-width: 1; }
+.bd-lbl { fill: var(--muted); font: 12px var(--sans); }
+.bd-count { font: 500 13px var(--sans); color: var(--muted); margin-left: 10px; letter-spacing: 0; }

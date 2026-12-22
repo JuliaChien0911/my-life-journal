@@ -12,6 +12,7 @@ import { renderTrips, bindTrips, renderTrip, bindTrip } from './trips.js';
 import { renderSearch, bindSearch } from './search.js';
 import { renderTimeline, bindTimeline } from './timeline.js';
 import { renderPlaces, bindPlaces } from './places.js';
+import { renderBody, bindBody } from './body.js';
 import { openSettings } from './settings.js';
 import { hydrate } from './media.js';
 import { GitHubAdapter } from './storage.js';
@@ -25,6 +26,7 @@ const TABS = [
   { id: 'trips', label: '旅程', ic: 'plane', href: () => '#/trips' },
   { id: 'places', label: '足跡', ic: 'map', href: () => '#/places', desktopOnly: true },
   { id: 'album', label: '相簿', ic: 'image', href: () => '#/album' },
+  { id: 'body', label: '穿搭', ic: 'body', href: () => '#/body' },
   { id: 'stats', label: '統計', ic: 'chart', href: () => `#/stats/${S.year}`, desktopOnly: true },
   { id: 'search', label: '搜尋', ic: 'search', href: () => '#/search', desktopOnly: true },
 ];
@@ -50,6 +52,7 @@ function route() {
     }
     case 'home': S.view = 'home'; S.panelOpen = false; break;
     case 'album': S.view = 'album'; S.panelOpen = false; break;
+    case 'body': S.view = 'body'; S.panelOpen = false; break;
     case 'year': case 'stats': S.view = 'stats'; S.year = Number(arg) || now.getFullYear(); S.panelOpen = false; break;
     case 'timeline': S.view = 'timeline'; S.panelOpen = false; break;
     case 'places': S.view = 'places'; S.panelOpen = false; break;
@@ -82,6 +85,7 @@ function renderMain() {
     case 'month': main.innerHTML = renderMonth(); bindMonth(); break;
     case 'home': main.innerHTML = renderHome(); bindHome(); break;
     case 'album': main.innerHTML = renderAlbum(); bindAlbum(); break;
+    case 'body': main.innerHTML = renderBody(); bindBody(); break;
     case 'stats': main.innerHTML = renderStats(); bindStats(); break;
     case 'timeline': main.innerHTML = renderTimeline(); bindTimeline(); break;
     case 'places': main.innerHTML = renderPlaces(); bindPlaces(); break;

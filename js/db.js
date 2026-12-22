@@ -19,6 +19,7 @@ export const DB = {
   key: 'demo',
   index: { version: 1, entries: {} },
   trips: [],
+  outfits: {}, // 穿搭：date → { weight, fat, photo, note }，跟日記分開存在 outfits.json
   mem: new Map(),
   home: {},
   queue: Promise.resolve(),
@@ -36,7 +37,7 @@ export const DB = {
       this.mode = 'demo';
       this.adapter = new LocalAdapter();
       this.key = 'demo';
-      if (store.get('demoSeeded') !== 3) { this.adapter.clear(); this.adapter = new LocalAdapter(); await seedDemo(this); store.set('demoSeeded', 3); } // 範例資料改版時重新建立
+      if (store.get('demoSeeded') !== 4) { this.adapter.clear(); this.adapter = new LocalAdapter(); await seedDemo(this); store.set('demoSeeded', 4); } // 範例資料改版時重新建立
       await this.load();
     }
   },
@@ -47,6 +48,7 @@ export const DB = {
     this.index = i ? JSON.parse(i.text) : { version: 1, entries: {} };
     this.trips = t ? (JSON.parse(t.text).trips || []) : [];
     try { const h = await this.adapter.getText('home.json'); this.home = h ? JSON.parse(h.text) : {}; } catch { this.home = {}; }
+    try { const o = await this.adapter.getText('outfits.json'); this.outfits = o ? (JSON.parse(o.text).outfits || {}) : {}; } catch { this.outfits = {}; }
     if (this.mode === 'github') {
       store.set(`dc:index:${this.key}`, this.index);
       store.set(`dc:trips:${this.key}`, this.trips);
@@ -119,6 +121,23 @@ export const DB = {
         empty ? store.del(ck) : store.set(ck, fileText);
       }
     });
+  },
+
+  // 穿搭：每天一篇，獨立於日記；rec 為 null 代表刪除
+  saveOutfit(date, rec) {
+    return this.enqueue(async () => {
+      const fresh = await this.adapter.getText('outfits.json');
+      const all = fresh ? (JSON.parse(fresh.text).outfits || {}) : {};
+      if (rec) all[date] = rec; else delete all[date];
+      await this.adapter.putText('outfits.json', JSON.stringify({ version: 1, outfits: all }, null, 1), `${rec ? '穿搭' : '刪除穿搭'} ${date}`);
+      this.outfits = all;
+    });
+  },
+  async uploadOutfitPhoto(date, blob, thumb) {
+    const base = `photos/outfits/${date.slice(0, 4)}/${date}-${uid()}`;
+    await this.adapter.putBinary(`${base}.jpg`, blob, `穿搭照片 ${date}`);
+    if (thumb) await this.adapter.putBinary(`${base}.t.jpg`, thumb, `穿搭縮圖 ${date}`);
+    return `${base}.jpg`;
   },
 
   // 首頁封面：自己指定一張照片（空字串 = 回到自動挑選）；存在資料庫的 home.json，各裝置共用
