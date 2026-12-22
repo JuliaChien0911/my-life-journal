@@ -3,6 +3,7 @@ import { S, go, hooks } from './state.js';
 import { DB } from './db.js';
 import { $, $$, esc, ymd, todayStr, WEEK, pad } from './util.js';
 import { icon } from './icons.js';
+import { editOutfit } from './body.js';
 import { artBg } from './art.js';
 import { tripCard } from './trips.js';
 
@@ -102,6 +103,8 @@ export function renderMonth() {
 export function bindMonth() {
   const main = $('#main');
   main.onclick = (e) => {
+    const fit = e.target.closest('.fit'); // 點 👗 直接打開那天的穿搭
+    if (fit) { editOutfit(fit.closest('.day').dataset.date); return; }
     const day = e.target.closest('.day');
     if (day) { hooks.openDay(day.dataset.date); return; }
     const nav = e.target.closest('[data-nav]');

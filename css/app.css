@@ -1220,7 +1220,8 @@ h2.sec::after { display: none; }
 .bd-grid { stroke: var(--line); stroke-width: 1; }
 .bd-lbl { fill: var(--muted); font: 12px var(--sans); }
 .bd-count { font: 500 13px var(--sans); color: var(--muted); margin-left: 10px; letter-spacing: 0; }
-.day .fit { display: block; font-size: 12px; line-height: 1.4; padding: 0 6px; color: var(--ink-2); white-space: nowrap; overflow: hidden; }
+.day .fit { display: inline-block; margin: 2px 4px 0; padding: 2px 6px; border-radius: 99px; font-size: 12px; line-height: 1.4; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); white-space: nowrap; cursor: pointer; }
+.day .fit:hover { border-color: var(--accent); }
 .bd-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 @media (min-width: 900px) { .bd-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .bd-item { display: flex; flex-direction: column; gap: 4px; border: 0; padding: 0; background: none; text-align: center; cursor: pointer; }
