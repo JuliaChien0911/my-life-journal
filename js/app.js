@@ -135,6 +135,14 @@ async function boot() {
   $('#btn-write').onclick = () => openDay(todayStr(), { edit: true });
   $('#fab').onclick = () => openDay(todayStr(), { edit: true });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-act="settings"]')) openSettings(); });
+  // 日記全版面：在電腦上把當天的日記放大成整個畫面
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act="full"]'); if (!b) return;
+    const on = document.body.classList.toggle('panel-full');
+    b.innerHTML = `${icon(on ? 'shrink' : 'expand', 15)} ${on ? '縮小' : '全版面'}`;
+    b.title = on ? '回到月曆旁邊' : '用整個畫面看和寫';
+    window.scrollTo(0, 0);
+  });
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea, select') || e.metaKey || e.ctrlKey || $('.modal-back')) return;
     if (e.key === 'n') { e.preventDefault(); openDay(todayStr(), { edit: true }); }

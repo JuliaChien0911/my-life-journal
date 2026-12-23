@@ -21,8 +21,14 @@ const headBar = (date, right) => {
   return `<div class="panel-head">
     <button class="icon-btn only-mobile" data-act="close" aria-label="返回">${icon('back')}</button>
     <div class="ph-title"><b>${d.getMonth() + 1} 月 ${d.getDate()} 日</b><span>${d.getFullYear()} · 週${WEEK[d.getDay()]}</span></div>
-    <div class="ph-actions">${right}</div>
+    <div class="ph-actions">${fullBtn()}${right}</div>
   </div>`;
+};
+
+// 電腦版：日記可以切換成全版面閱讀、編輯（手機本來就是全螢幕）
+const fullBtn = () => {
+  const on = document.body.classList.contains('panel-full');
+  return `<button class="btn ghost sm hide-mobile" data-act="full" title="${on ? '回到月曆旁邊' : '用整個畫面看和寫'}">${icon(on ? 'shrink' : 'expand', 15)} ${on ? '縮小' : '全版面'}</button>`;
 };
 
 function hero(date, info, entry, trips) {

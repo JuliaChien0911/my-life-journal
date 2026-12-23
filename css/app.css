@@ -1236,3 +1236,11 @@ h2.sec::after { display: none; }
 .x-a { font-size: 15px; color: var(--ink-2); white-space: nowrap; }
 .x-total { margin: 10px 4px 0; font-size: 15px; color: var(--ink-2); }
 .x-total b { color: var(--ink); }
+@media (min-width: 980px) {
+  body.panel-full .layout.has-panel { grid-template-columns: minmax(0, 1fr); max-width: 980px; }
+  body.panel-full .layout.has-panel #main { display: none; }
+  body.panel-full .panel-body { padding: 26px 56px 56px; }
+  body.panel-full .prose { font-size: 18px; line-height: 2; }
+  body.panel-full .inp.body { min-height: 52vh; font-size: 17px; line-height: 1.9; }
+  body.panel-full .entry-title { font-size: 28px; }
+}
