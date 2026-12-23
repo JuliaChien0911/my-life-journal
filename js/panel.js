@@ -28,9 +28,8 @@ const headBar = (date, right) => {
 
 function hero(date, info, entry, trips) {
   const d = parseYmd(date);
-  const cover = info?.cover || trips.find((t) => t.cover)?.cover || '';
   const place = entry?.meta.location || trips[0]?.destination || '';
-  return `<div class="p-hero" ${cover ? `data-bg="${esc(cover)}"` : ''} style="${artBg(date, d.getMonth())}"><div class="tp-shade"></div>
+  return `<div class="p-hero p-hero-clean">
     <div class="p-hero-in"><div class="p-date"><b>${d.getMonth() + 1}/${d.getDate()}</b><span>${WEEK_EN[d.getDay()]}.</span></div>${place ? `<div class="p-loc">${icon('pin', 14)} ${esc(place)}</div>` : ''}</div></div>`;
 }
 

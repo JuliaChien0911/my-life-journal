@@ -1247,3 +1247,15 @@ h2.sec::after { display: none; }
 .cal-pick { width: auto; height: 36px; padding: 0 10px; font-size: 15px; border-radius: 10px; }
 @media (min-width: 980px) { body.panel-open .panel { height: auto; min-height: calc(100dvh - var(--topbar-h) - 36px); position: relative; top: auto; } }
 .hero-nav .cal-pick { height: 32px; margin-left: 4px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #3E3526; font-size: 14px; }
+/* 乾淨的月曆標題與日記標題（不用照片當背景） */
+.hero.hero-clean { min-height: 0; background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: none; padding-top: 52px; }
+.hero.hero-clean::before { display: none; }
+.hero-clean .hero-title { text-shadow: none; color: var(--ink); }
+.hero-clean .hero-kicker { color: var(--muted); }
+.hero-clean .hero-sub { color: var(--ink-2); }
+.hero-clean .hero-sub b { color: var(--ink); }
+.hero-clean .hero-search { border-color: var(--line); background: var(--bg); color: var(--muted); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.hero-clean .m-ic { font-size: .6em; margin-right: 12px; vertical-align: .12em; }
+.p-hero.p-hero-clean { height: auto; color: var(--ink); background: var(--surface); border-bottom: 1px solid var(--line-2); }
+.p-hero-clean .p-hero-in { text-shadow: none; padding: 20px 20px 14px; }
+.p-hero-clean .p-loc { background: var(--surface-2); backdrop-filter: none; color: var(--ink-2); }

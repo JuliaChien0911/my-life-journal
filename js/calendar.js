@@ -7,6 +7,7 @@ import { editOutfit } from './body.js';
 import { artBg } from './art.js';
 import { tripCard } from './trips.js';
 
+const MONTH_ICON = ['', '🧧', '🌸', '🌷', '🌱', '🌼', '☔', '🍉', '🌻', '🌾', '🍁', '🍂', '🎄']; // 每個月的小圖示
 const MONTH_EN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // 本月封面：本月最後一篇有照片的日記；沒有就用本月內旅程的封面
@@ -65,7 +66,7 @@ export function renderMonth() {
     }
     const classes = ['day', d.slice(0, 7) !== prefix ? 'other' : '', d === today ? 'today' : '', d === S.selected ? 'sel' : '', e ? 'has' : '', col === 0 || col === 6 ? '' : ''].filter(Boolean).join(' ');
     const wd = (col + ws) % 7;
-    const photo = e && e.cover ? ` has-photo" data-bg="${esc(e.cover)}" data-thumb="1` : '';
+    const photo = ''; // 日期格子不放照片背景，只顯示心情和標題
     return `<button class="${classes}${wd === 0 || wd === 6 ? ' we' : ''}${photo}" data-date="${d}" aria-label="${d}${e ? ' 有日記' : ''}${fit ? ' 有穿搭' : ''}">
       <span class="num">${Number(d.slice(8))}</span>
       ${e ? `<span class="mood">${e.mood || '<i class="dot"></i>'}</span><span class="ttl">${esc(e.title || e.excerpt)}</span>` : ''}
@@ -77,9 +78,8 @@ export function renderMonth() {
   const banner = DB.mode === 'demo'
     ? `<div class="banner"><span>🧪 目前是<b>試用模式</b>，資料只存在這個瀏覽器。</span><button class="link" data-act="settings">連接 GitHub 開始同步 →</button></div>` : '';
 
-  const cover = monthCover(prefix);
   const railTrips = [...DB.trips].sort((a, b) => b.start.localeCompare(a.start)).slice(0, 8);
-  return `<section class="hero"${cover ? ` data-bg="${esc(cover)}"` : ''} style="${artBg('month' + prefix)}">
+  return `<section class="hero hero-clean">
       <div class="hero-nav">
         <button class="icon-btn" data-nav="-1" aria-label="上個月">${icon('chevL')}</button>
         <button class="btn ghost sm" data-nav="today">本月</button>
@@ -89,7 +89,7 @@ export function renderMonth() {
       </div>
       <div class="hero-in">
         <div class="hero-kicker">${y} · ${m + 1} 月</div>
-        <h1 class="hero-title script-it">${MONTH_EN[m + 1]}</h1>
+        <h1 class="hero-title script-it"><span class="m-ic" aria-hidden="true">${MONTH_ICON[m + 1]}</span>${MONTH_EN[m + 1]}</h1>
         <div class="hero-sub">本月 <b>${monthCount}</b> 篇${streak > 1 ? ` · 連續 <b>${streak}</b> 天 🔥` : ''}${monthTrips.length ? ` · ✈️ ${monthTrips.map((t) => esc(t.name)).join('、')}` : ''}</div>
         <a class="hero-search" href="#/search">${icon('search', 16)} 搜尋你的回憶…</a>
       </div>
