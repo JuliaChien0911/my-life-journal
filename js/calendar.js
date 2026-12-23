@@ -84,6 +84,8 @@ export function renderMonth() {
         <button class="icon-btn" data-nav="-1" aria-label="上個月">${icon('chevL')}</button>
         <button class="btn ghost sm" data-nav="today">本月</button>
         <button class="icon-btn" data-nav="1" aria-label="下個月">${icon('chevR')}</button>
+        <select id="cal-y" class="inp cal-pick" aria-label="選年份">${years().map((v) => `<option value="${v}"${v === y ? ' selected' : ''}>${v} 年</option>`).join('')}</select>
+        <select id="cal-m" class="inp cal-pick" aria-label="選月份">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i === m ? ' selected' : ''}>${i + 1} 月</option>`).join('')}</select>
       </div>
       <div class="hero-in">
         <div class="hero-kicker">${y} · ${m + 1} 月</div>
@@ -100,8 +102,21 @@ export function renderMonth() {
     ${railTrips.length ? `<div class="sec-row"><h2 class="sec">我的旅行</h2><a href="#/trips">查看全部 →</a></div><div class="rail">${railTrips.map((t) => tripCard(t)).join('')}</div>` : ''}`;
 }
 
+// 年份選單：從最早有日記、旅程的那年到最晚的那年，前後各多留幾年
+function years() {
+  const now = new Date().getFullYear();
+  const all = [...Object.keys(DB.index.entries), ...DB.trips.map((t) => t.start), ...Object.keys(DB.outfits || {})].map((d) => Number(d.slice(0, 4))).filter(Boolean);
+  const lo = Math.min(now - 2, ...all), hi = Math.max(now + 2, ...all);
+  const out = []; for (let v = hi; v >= lo; v--) out.push(v);
+  return out;
+}
+
 export function bindMonth() {
   const main = $('#main');
+  main.onchange = (e) => {
+    if (!e.target.matches('#cal-y, #cal-m')) return;
+    go(`#/month/${$('#cal-y').value}-${pad(Number($('#cal-m').value))}`);
+  };
   main.onclick = (e) => {
     const fit = e.target.closest('.fit'); // 點 👗 直接打開那天的穿搭
     if (fit) { editOutfit(fit.closest('.day').dataset.date); return; }
