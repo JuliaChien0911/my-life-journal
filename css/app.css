@@ -1259,3 +1259,4 @@ h2.sec::after { display: none; }
 .p-hero.p-hero-clean { height: auto; color: var(--ink); background: var(--surface); border-bottom: 1px solid var(--line-2); }
 .p-hero-clean .p-hero-in { text-shadow: none; padding: 20px 20px 14px; }
 .p-hero-clean .p-loc { background: var(--surface-2); backdrop-filter: none; color: var(--ink-2); }
+.sec-n { font: 500 13px var(--sans); color: var(--muted); margin-left: 10px; letter-spacing: 0; }

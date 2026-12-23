@@ -71,7 +71,6 @@ export function renderMonth() {
   const banner = DB.mode === 'demo'
     ? `<div class="banner"><span>🧪 目前是<b>試用模式</b>，資料只存在這個瀏覽器。</span><button class="link" data-act="settings">連接 GitHub 開始同步 →</button></div>` : '';
 
-  const railTrips = [...DB.trips].sort((a, b) => b.start.localeCompare(a.start)).slice(0, 8);
   return `<section class="hero hero-clean">
       <div class="hero-nav">
         <button class="icon-btn" data-nav="-1" aria-label="上個月">${icon('chevL')}</button>
@@ -91,8 +90,7 @@ export function renderMonth() {
     <section class="cal">
       <div class="dow">${dow}</div>
       <div class="grid rows-${rows}" id="grid">${cells}</div>
-    </section>
-    ${railTrips.length ? `<div class="sec-row"><h2 class="sec">我的旅行</h2><a href="#/trips">查看全部 →</a></div><div class="rail">${railTrips.map((t) => tripCard(t)).join('')}</div>` : ''}`;
+    </section>`;
 }
 
 // 年份選單：從最早有日記、旅程的那年到最晚的那年，前後各多留幾年

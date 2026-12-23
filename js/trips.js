@@ -27,13 +27,13 @@ export function tripCard(t, full = false) {
 
 export function renderTrips() {
   const today = todayStr();
-  const sorted = [...DB.trips].sort((a, b) => b.start.localeCompare(a.start));
-  const groups = [
-    ['now', '進行中', sorted.filter((t) => status(t, today) === 'now')],
-    ['soon', '即將出發', sorted.filter((t) => status(t, today) === 'soon').reverse()],
-    ['past', '過往旅程', sorted.filter((t) => status(t, today) === 'past')],
-  ];
-  const body = groups.filter(([, , l]) => l.length).map(([k, label, l]) => `<h2 class="sec">${label}</h2><div class="trip-grid">${l.map((t) => tripCard(t, true)).join('')}</div>`).join('');
+  // 依年份分組：新的年份在上面，同一年裡依出發日期排
+  const byYear = {};
+  for (const t of DB.trips) (byYear[t.start.slice(0, 4)] ||= []).push(t);
+  const body = Object.keys(byYear).sort((a, b) => b.localeCompare(a)).map((y) => {
+    const l = byYear[y].sort((a, b) => a.start.localeCompare(b.start));
+    return `<h2 class="sec">${y} 年<small class="sec-n">${l.length} 趟</small></h2><div class="trip-grid">${l.map((t) => tripCard(t, true)).join('')}</div>`;
+  }).join('');
   return `<div class="page-head"><div><div class="hero-kicker dim">MY TRAVELS</div><h1 class="cal-title">我的旅行</h1><div class="cal-sub">${DB.trips.length ? `共 ${DB.trips.length} 趟旅程` : '把旅行跟日記串在一起'}</div></div>
     <button class="btn primary" data-act="new-trip">${icon('plus', 16)} 新增旅程</button></div>
     ${body || `<div class="empty big"><div class="empty-ic">🧳</div><p>還沒有旅程。<br>新增一趟旅程後，月曆上會出現彩色橫條，<br>旅程期間的日記也會自動整理成遊記時間軸。</p><button class="btn primary" data-act="new-trip">新增第一趟旅程</button></div>`}`;
