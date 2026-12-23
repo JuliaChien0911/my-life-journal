@@ -69,7 +69,7 @@ export function renderMonth() {
     const photo = ''; // 日期格子不放照片背景，只顯示心情和標題
     return `<button class="${classes}${wd === 0 || wd === 6 ? ' we' : ''}${photo}" data-date="${d}" aria-label="${d}${e ? ' 有日記' : ''}${fit ? ' 有穿搭' : ''}">
       <span class="num">${Number(d.slice(8))}</span>
-      ${e ? `<span class="mood">${e.mood || '<i class="dot"></i>'}</span><span class="ttl">${esc(e.title || e.excerpt)}</span>` : ''}
+      ${e ? `<span class="mood">${e.mood || '<i class="dot"></i>'}</span>${e.title ? `<span class="ttl">${esc(e.title)}</span>` : ''}` : ''}
       ${fit ? `<span class="fit" title="這天有穿搭">👗${fit.weight ? ` ${esc(fit.weight)}` : ''}</span>` : ''}
       <span class="bars">${bars}</span>
     </button>`;

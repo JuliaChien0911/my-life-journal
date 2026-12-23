@@ -154,7 +154,7 @@ async function renderEditor(el, date, my) {
     ${draft ? '<div class="note">已還原上次未儲存的草稿</div>' : ''}
     <div class="field"><label>心情</label><div class="chips" id="moods">${pick(MOODS, cur.meta.mood, 'mood')}</div></div>
     <div class="field"><label>天氣</label><div class="chips" id="weathers">${pick(WEATHERS, cur.meta.weather, 'weather')}</div></div>
-    <input id="f-title" class="inp title-inp" placeholder="${dayLabel(date, cur.meta.trip) ? `標題（留空會自動寫「${dayLabel(date, cur.meta.trip)}」）` : '標題（可留空）'}" value="${esc(cur.meta.title)}" maxlength="80">
+    <input id="f-title" class="inp title-inp" placeholder="${dayLabel(date, cur.meta.trip) ? `標題（留空會自動寫「${dayLabel(date, cur.meta.trip)}」）` : '日記標題，例如：熊本一日遊'}" aria-label="日記標題" value="${esc(cur.meta.title)}" maxlength="80">
     <div class="row2">
       <input id="f-loc" class="inp" placeholder="${cur.meta.trip ? '📍 今天去了哪裡（會自動放進旅程地點）' : '📍 地點'}" value="${esc(cur.meta.location)}">
       <select id="f-trip" class="inp"><option value="">不屬於旅程</option>${DB.trips.map((t) => `<option value="${esc(t.id)}" ${t.id === cur.meta.trip ? 'selected' : ''}>${esc(t.emoji || '✈️')} ${esc(t.name)}</option>`).join('')}</select>
