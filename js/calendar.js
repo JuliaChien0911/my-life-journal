@@ -4,19 +4,12 @@ import { DB } from './db.js';
 import { $, $$, esc, ymd, todayStr, WEEK, pad } from './util.js';
 import { icon } from './icons.js';
 import { editOutfit } from './body.js';
-import { artBg } from './art.js';
 import { tripCard } from './trips.js';
 
 const MONTH_ICON = ['', '🧧', '🌸', '🌷', '🌱', '🌼', '☔', '🍉', '🌻', '🌾', '🍁', '🍂', '🎄']; // 每個月的小圖示
 const MONTH_EN = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 // 本月封面：本月最後一篇有照片的日記；沒有就用本月內旅程的封面
-function monthCover(prefix) {
-  const ds = Object.keys(DB.index.entries).filter((d) => d.startsWith(prefix) && DB.index.entries[d].cover).sort();
-  if (ds.length) return DB.index.entries[ds[ds.length - 1]].cover;
-  const t = DB.trips.find((x) => x.cover && x.start.slice(0, 7) <= prefix && x.end.slice(0, 7) >= prefix);
-  return t ? t.cover : '';
-}
 
 // 幫每個旅程分配「橫條所在的列」，這樣跨日的旅程橫條在每一天都對齊
 function assignSlots(trips, from, to) {
