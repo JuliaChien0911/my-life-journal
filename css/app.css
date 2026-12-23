@@ -394,8 +394,6 @@ body.panel-open .fab { display: none; }
 .rail::-webkit-scrollbar { display: none; }
 .rail .trip-photo { flex: 0 0 62%; max-width: 250px; aspect-ratio: 3 / 4; scroll-snap-align: start; }
 .trip-grid .trip-photo { aspect-ratio: 4 / 5; }
-.trip-grid .trip-photo:first-child { aspect-ratio: 16 / 11; }
-.trip-grid .trip-photo:first-child .tp-en { font-size: 48px; }
 .trip-grid .trip-photo.full .tp-in { padding: 18px; }
 
 .trip-hero {
@@ -961,7 +959,6 @@ h2.sec::after { content: ''; display: block; width: 28px; height: 2px; margin-to
   .tm-card { padding: 14px; }
   .tm-img { width: 130px; height: 140px; }
   .map.tall { height: 440px; }
-  .trip-grid .trip-photo:first-child { grid-column: span 2; }
 }
 @media (min-width: 980px) {
   .tabs { display: flex; }
@@ -1260,3 +1257,5 @@ h2.sec::after { display: none; }
 .p-hero-clean .p-hero-in { text-shadow: none; padding: 20px 20px 14px; }
 .p-hero-clean .p-loc { background: var(--surface-2); backdrop-filter: none; color: var(--ink-2); }
 .sec-n { font: 500 13px var(--sans); color: var(--muted); margin-left: 10px; letter-spacing: 0; }
+/* 我的旅行：每張旅程卡片一樣大，整齊排列 */
+.trip-grid .trip-photo { aspect-ratio: 4 / 3; grid-column: auto; }
