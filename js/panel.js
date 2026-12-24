@@ -1,5 +1,5 @@
 // 右側（手機為全螢幕）的「當日日記」面板：閱讀與編輯
-import { S, go, hooks, MOODS, WEATHERS } from './state.js';
+import { S, go, hooks, MOODS, ACTIVITIES, WEATHERS } from './state.js';
 import { DB } from './db.js';
 import { openModal, $, $$, esc, fmtLong, parseYmd, WEEK, addDays, diffDays, store, toast, debounce, resizeImage, lightbox, todayStr, uid } from './util.js';
 import { geocode } from './map.js';
@@ -152,7 +152,7 @@ async function renderEditor(el, date, my) {
   el.innerHTML = headBar(date, `<button class="btn ghost sm" data-act="cancel">取消</button><button class="btn primary sm" data-act="save">儲存</button>`) + `
   <div class="panel-body editor">
     ${draft ? '<div class="note">已還原上次未儲存的草稿</div>' : ''}
-    <div class="field"><label>心情</label><div class="chips" id="moods">${pick(MOODS, cur.meta.mood, 'mood')}</div></div>
+    <div class="field"><label>小圖示（心情，或今天做了什麼）</label><div class="chips" id="moods">${pick([...MOODS, ...ACTIVITIES], cur.meta.mood, 'mood')}</div></div>
     <div class="field"><label>天氣</label><div class="chips" id="weathers">${pick(WEATHERS, cur.meta.weather, 'weather')}</div></div>
     <input id="f-title" class="inp title-inp" placeholder="${dayLabel(date, cur.meta.trip) ? `標題（留空會自動寫「${dayLabel(date, cur.meta.trip)}」）` : '日記標題，例如：熊本一日遊'}" aria-label="日記標題" value="${esc(cur.meta.title)}" maxlength="80">
     <div class="row2">

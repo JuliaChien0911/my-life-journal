@@ -1,5 +1,5 @@
 // 搜尋與篩選（依索引，不需下載每篇日記）
-import { S, MOODS, hooks } from './state.js';
+import { S, MOODS, ACTIVITIES, hooks } from './state.js';
 import { DB } from './db.js';
 import { $, esc, fmtLong, parseYmd, WEEK, debounce } from './util.js';
 import { icon } from './icons.js';
@@ -47,7 +47,7 @@ export function renderSearch() {
   return `<div class="page-head"><div><div class="hero-kicker dim">SEARCH</div><h1 class="cal-title">搜尋回憶</h1><div class="cal-sub">共 ${Object.keys(DB.index.entries).length} 篇日記</div></div></div>
   <div class="search-box">${icon('search', 18)}<input id="q" class="inp" type="search" placeholder="搜尋標題、內容、地點、標籤…" value="${esc(S.q)}" autocomplete="off"></div>
   <div class="filters">
-    <div class="chips">${MOODS.map((m) => `<button class="chip${f.mood === m.e ? ' on' : ''}" data-f="mood" data-v="${m.e}" title="${m.t}">${m.e}</button>`).join('')}</div>
+    <div class="chips">${[...MOODS, ...ACTIVITIES].map((m) => `<button class="chip${f.mood === m.e ? ' on' : ''}" data-f="mood" data-v="${m.e}" title="${m.t}">${m.e}</button>`).join('')}</div>
     <select id="f-trip" class="inp sm"><option value="">所有旅程</option>${DB.trips.map((t) => `<option value="${esc(t.id)}" ${f.trip === t.id ? 'selected' : ''}>${esc(t.emoji || '')} ${esc(t.name)}</option>`).join('')}</select>
   </div>
   ${tags.length ? `<div class="tag-row">${tags.map(([t, n]) => `<button class="tag${f.tag === t ? ' on' : ''}" data-f="tag" data-v="${esc(t)}">#${esc(t)} <small>${n}</small></button>`).join('')}</div>` : ''}
